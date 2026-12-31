@@ -141,7 +141,7 @@ window.__ModuleLoader__.load({
           ),
           h('div', { className: 'dsp-row' },
             h('input', {
-              className: 'dsp-input', value: workspaceSub, placeholder: '工作目录子文件夹（可选：只打包这个子目录，如 artex-audit；留空=整个工作目录，超限时整树复制到包旁 sidecar 目录）',
+              className: 'dsp-input', value: workspaceSub, placeholder: '工作目录子文件夹（可选：只打包这个子目录，如 artex-audit；留空=整个工作目录，超限时整树复制到包旁 sidecar 目录，以原目录名命名）',
               onChange: (e) => setWorkspaceSub(e.target.value), 'aria-label': '工作目录子文件夹',
             }),
             h('button', { type: 'button', className: 'dsp-btn', disabled: busy, onClick: () => void onPickDir(setWorkspaceSub) }, '选择…')
@@ -175,7 +175,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'dsp-card' },
           h('h3', { className: 'dsp-title' }, '导入为新的 Bot'),
-          h('p', { className: 'dsp-hint' }, '校验 sha256 后创建新 Bot；审批权限与私有标记不会被导入；工作文件夹需勾选恢复，默认写入「文档/ds-bot-imports/<名称>」。'),
+          h('p', { className: 'dsp-hint' }, '校验 sha256 后创建新 Bot；审批权限与私有标记不会被导入；工作文件夹需勾选恢复，内容落到「所选文件夹\\原目录名」（留空=文档/ds-bot-imports\\原目录名）。'),
           h('div', { className: 'dsp-row' },
             h('input', {
               className: 'dsp-input', value: importFile, placeholder: 'C:\\...\\<name>.dsbot.json',
@@ -196,7 +196,7 @@ window.__ModuleLoader__.load({
           ),
           h('div', { className: 'dsp-row' },
             h('input', {
-              className: 'dsp-input', value: importWorkDir, placeholder: '工作文件夹目标路径（留空自动选：文档/ds-bot-imports/<名称>）',
+              className: 'dsp-input', value: importWorkDir, placeholder: '工作文件夹存放位置（选父文件夹，内容落到 父文件夹\\原目录名；留空=文档/ds-bot-imports\\原目录名）',
               onChange: (e) => setImportWorkDir(e.target.value), 'aria-label': '工作文件夹目标路径',
             }),
             h('button', { type: 'button', className: 'dsp-btn', disabled: busy, onClick: () => void onPickDir(setImportWorkDir) }, '选择文件夹…')

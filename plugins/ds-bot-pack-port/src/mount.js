@@ -43,8 +43,8 @@ export function mount(host, config = {}) {
       name: { type: 'string', description: 'Override the imported Bot name' },
       include_memory: { type: 'boolean', description: 'Restore memory files (default true)' },
       include_chat: { type: 'boolean', description: 'Save the chat transcript into the new Bot memory (default true)' },
-      include_folders: { type: 'boolean', description: 'Restore the working folder: write the packed files to work_dir, or reuse the source path when it exists on this machine (default false)' },
-      work_dir: { type: 'string', description: 'Destination folder for the working files; defaults to <Documents>/ds-bot-imports/<name>, reusing the source path when it exists' },
+      include_folders: { type: 'boolean', description: 'Restore the working folder, keeping the original folder name as a subfolder (e.g. AAxiazai): under work_dir when given, otherwise <Documents>/ds-bot-imports; the source path is reused when it exists on this machine (default false)' },
+      work_dir: { type: 'string', description: 'Parent folder for the working files; contents land in <work_dir>\\<original folder name>; defaults to <Documents>/ds-bot-imports, reusing the source path when it exists' },
     },
     async execute(args = {}, exec) {
       const caller = ops.callerOf(exec)

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import {
   LIMITS,
   buildPack,
@@ -23,6 +23,16 @@ function safeName(name) {
     .replace(/[^a-z0-9\u4e00-\u9fa5._-]+/gi, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40) || 'bot'
+}
+
+// 导入还原工作文件夹时的子目录名：优先导出时记录的源目录叶子名（ws.leaf，如 AAxiazai），
+// 其次 sidecar 目录名，再次源路径叶子名；都没有时调用方回退到 Bot 名。
+function wsFolderName(ws) {
+  const leaf = String(ws?.leaf ?? '').trim()
+  if (leaf) return leaf
+  if (ws?.dir) return String(ws.dir)
+  const p = String(ws?.path ?? '').trim()
+  return p ? basename(p) : ''
 }
 
 function uniqueName(rt, base) {
@@ -137,30 +147,29 @@ export function createOperations({ rt, ctx, config = {} }) {
     let workDir
     let workspaceFiles = 0
     if (wantFolders) {
+      // 还原时保留源目录叶子名（如 AAxiazai）：落到 <所选文件夹>\AAxiazai\，不再拿 Bot 名当目录名。
+      const folder = wsFolderName(ws)
+      const docs = join(homedir(), 'Documents')
+      const importRoot = join(existsSync(docs) ? docs : homedir(), 'ds-bot-imports')
       if (ws?.mode === 'dir' && ws.dir) {
-        // 超限包的工作文件夹不在 JSON 里，整树放在包文件旁的 <包名>.workspace/<dir>/，原样复制还原。
+        // 超限包的工作文件夹不在 JSON 里，整树放在包文件旁的 <包名>.workspace/<原目录名>/，原样复制还原。
         const sidecar = join(`${resolve(packFile)}.workspace`, String(ws.dir))
-        if (explicitDest) {
-          workDir = resolve(explicitDest)
-        } else {
-          const docs = join(homedir(), 'Documents')
-          workDir = join(existsSync(docs) ? docs : homedir(), 'ds-bot-imports', safeName(name))
-        }
+        const parent = explicitDest ? resolve(explicitDest) : importRoot
+        workDir = folder ? join(parent, folder) : parent
         if (existsSync(sidecar)) {
           workspaceFiles = copyWorkspaceTree(sidecar, workDir).files
         } else {
           warnings.push(`工作文件夹 sidecar 不在包旁（${sidecar}），未还原`)
         }
       } else if (explicitDest) {
-        workDir = resolve(explicitDest)
+        workDir = folder ? join(resolve(explicitDest), folder) : resolve(explicitDest)
         if (ws?.files?.length) workspaceFiles = writeWorkspaceTree(workDir, ws.files, defaults)
       } else if (ws?.files?.length) {
         const srcPath = typeof ws.path === 'string' && ws.path !== '' && existsSync(ws.path) ? resolve(ws.path) : null
         if (srcPath) {
           workDir = srcPath
         } else {
-          const docs = join(homedir(), 'Documents')
-          workDir = join(existsSync(docs) ? docs : homedir(), 'ds-bot-imports', safeName(name))
+          workDir = join(importRoot, folder || safeName(name))
           workspaceFiles = writeWorkspaceTree(workDir, ws.files, defaults)
         }
       } else if (typeof src.workDir === 'string' && src.workDir !== '') {

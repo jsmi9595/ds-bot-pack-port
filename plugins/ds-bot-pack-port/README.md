@@ -31,7 +31,7 @@ DS Bot 单个 Bot 导出 / 导入插件。把团队中的一个 Bot 打包成 `.
 - 资料字段：`name`、`role`、`color`、`avatar`、`instructions`、`model`、`effort`、`workDir`、`capabilities`、`packs`、`agentPreset`、`section`
 - 记忆目录：`bot/memory/bots/<botId>/` 全部普通文件（跳过 `journal.torn`），base64 原样保存
 - 聊天记录：通过 `ctx.sessionPersistence.open(sessionId, 'read')` 读取 `user/message` 与 `assistant/message` 文本，最多 2000 条；导入后写入新 Bot 记忆目录的 `imported-chat.md`
-- 工作文件夹：该 Bot `workDir` 指向的目录全部普通文件（跳过 `node_modules`、`.git`、`dist`、`build` 等），base64 原样保存；无 `workDir` 时该字段为 `null`。超过限额时不再跳过：整树原样复制到包文件旁的 `<包文件名>.workspace/<Bot名>/` sidecar 目录，包内记 `workspace: { mode: 'dir', dir, fileCount, bytes }`；导入勾选「恢复工作文件夹」时从 sidecar 原样复制回目标目录
+- 工作文件夹：该 Bot `workDir` 指向的目录全部普通文件（跳过 `node_modules`、`.git`、`dist`、`build` 等），base64 原样保存；无 `workDir` 时该字段为 `null`。包内另记源目录叶子名 `leaf`（如 `AAxiazai`）。超过限额时不再跳过：整树原样复制到包文件旁的 `<包文件名>.workspace/<原目录名>/` sidecar 目录，包内记 `workspace: { mode: 'dir', dir, leaf, fileCount, bytes }`（多个 Bot 目录同名时自动加 `-2` 后缀）；导入勾选「恢复工作文件夹」时从 sidecar 原样复制回 `<所选文件夹>\<原目录名>\`
 - `chat-tails/<botId>.json` 快照与属于该 Bot 的定时任务记录（仅随包记录，导入时不自动创建）
 
 ## 分组包
@@ -40,7 +40,7 @@ DS Bot 单个 Bot 导出 / 导入插件。把团队中的一个 Bot 打包成 `.
 
 ## 不导入的内容
 
-`permission`（审批权限）、`private`、`browserGrants`、`agentPreset`（随包携带但还原时不重设）、`extraDirs`、`schedules`、会话内部 ID 与 `state.json` 其他 Bot 的数据。`workDir` 仅在 `include_folders: true` 时设定：包内带文件则写入 `work_dir`（默认「文档/ds-bot-imports/<名称>」），源路径在本机存在时直接沿用。
+`permission`（审批权限）、`private`、`browserGrants`、`agentPreset`（随包携带但还原时不重设）、`extraDirs`、`schedules`、会话内部 ID 与 `state.json` 其他 Bot 的数据。`workDir` 仅在 `include_folders: true` 时设定：包内带文件则写入 `work_dir\<原目录名>`（默认「文档/ds-bot-imports/<原目录名>」），源路径在本机存在时直接沿用。
 
 ## 限额
 

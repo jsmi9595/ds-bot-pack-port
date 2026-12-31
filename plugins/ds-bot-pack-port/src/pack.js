@@ -217,8 +217,10 @@ function readWorkspacePayload(target, limits, workspacePath = '', warnings = nul
   if (!existsSync(dir) || !statSync(dir).isDirectory()) {
     throw new Error(`workspace_path not found: ${sub}`)
   }
+  // leaf = 源目录叶子名（如 AAxiazai）：sidecar 目录名与导入还原的子目录名都沿用它。
+  const leaf = basename(dir) || 'workspace'
   try {
-    return { path: dir, files: readWorkspaceTree(dir, limits) }
+    return { path: dir, leaf, files: readWorkspaceTree(dir, limits) }
   } catch (error) {
     // 超限不再拖垮整个导出：给了 sidecar 目录就整树复制过去，否则跳过并留警告。
     const sink = String(sinkDir ?? '').trim()
@@ -229,14 +231,20 @@ function readWorkspacePayload(target, limits, workspacePath = '', warnings = nul
       }
       throw error
     }
-    const dirName = String(target.name || 'bot').replace(/[^a-z0-9\u4e00-\u9fa5._-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'bot'
+    // 同名叶子（多个 Bot 工作目录同名）加序号后缀，避免 sidecar 互相覆盖。
+    let dirName = leaf
+    let n = 2
+    while (existsSync(join(sink, dirName))) {
+      dirName = `${leaf}-${n}`
+      n += 1
+    }
     const destDir = join(sink, dirName)
     mkdirSync(destDir, { recursive: true })
     const copied = copyWorkspaceTree(dir, destDir)
     if (warnings) {
       warnings.push(`工作文件夹超限（${error.message}），已整树复制到包旁目录 ${dirName}/（${copied.files} 个文件，${(copied.bytes / 1048576).toFixed(1)} MiB）`)
     }
-    return { path: dir, mode: 'dir', dir: dirName, fileCount: copied.files, bytes: copied.bytes }
+    return { path: dir, leaf, mode: 'dir', dir: dirName, fileCount: copied.files, bytes: copied.bytes }
   }
 }
 
