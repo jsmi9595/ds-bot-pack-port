@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-31T12:30:00Z",
+  "plugins": [
+    {
+      "id": "ds-bot-pack-port",
+      "name": "Bot 迁移箱",
+      "description": "Export/import a Bot or a whole section as one .dsbot.json: profile, memory, chat transcript, and working folder (oversize trees are copied whole into a sidecar directory next to the pack); import restores everything with one click.",
+      "author": "jsmi9595",
+      "version": "1.0.0",
+      "category": "tools",
+      "kind": "dsh",
+      "execution": "trusted-worker",
+      "capabilities": ["entry", "process", "worker"],
+      "tags": ["bot", "pack", "migration", "export", "import"],
+      "toolPrefixes": ["bot_pack_"],
+      "install": {
+        "spec": "github:jsmi9595/ds-bot-pack-port#main&path:plugins/ds-bot-pack-port",
+        "packageName": "ds-bot-pack-port"
+      },
+      "repository": "https://github.com/jsmi9595/ds-bot-pack-port",
+      "locales": {
+        "zh": {
+          "name": "Bot 迁移箱",
+          "description": "把 Bot 或整个分组导出为单个 .dsbot.json：资料、记忆、聊天记录、工作文件夹（超限目录整树复制到包旁 sidecar 目录），导入一键还原。"
+        }
+      }
+    }
+  ]
+}
