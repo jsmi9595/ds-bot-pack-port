@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Single Bot export / import",
+    "description": "Export one Bot's profile, memory, and chat transcript into a portable .dsbot.json pack from Settings, and import it back as a new Bot. Owner / Main Bot only for importing; permissions and folder access are never carried over.",
+    "detail": "docs/DETAIL.md"
+  }
+}

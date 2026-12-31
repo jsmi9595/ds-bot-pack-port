@@ -1,0 +1,35 @@
+{
+  "name": "ds-bot-pack-port",
+  "version": "0.4.0",
+  "description": "Bot 迁移箱 — 在设置中把单个 Bot 的资料、记忆、聊天记录与工作文件夹导出为可迁移的 .dsbot.json 包，并导入为新 Bot。",
+  "private": true,
+  "type": "module",
+  "main": "./plugin.js",
+  "exports": {
+    ".": "./plugin.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "plugin.js",
+    "client.js",
+    "src/",
+    "cordis.patch.yml",
+    "locale/",
+    "docs/",
+    "icon.svg",
+    "README.md",
+    "INSTALL.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": ["slots"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Bot 迁移箱",
+    "description": "在设置中把单个 Bot 的资料、记忆、聊天记录与工作文件夹导出为可迁移的 .dsbot.json 包，并导入为新 Bot。导入仅限主 Bot；审批权限不会被带入。",
+    "detail": "docs/DETAIL.md"
+  }
+}
