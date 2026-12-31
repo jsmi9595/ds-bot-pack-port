@@ -12,7 +12,7 @@ export function apply(ctx, config = {}) {
     packageName: 'ds-bot-pack-port',
     name: 'Bot 迁移箱',
     description: '在设置中把单个 Bot 或整个分组导出为可迁移的 .dsbot.json 包（资料、记忆、聊天记录、工作文件夹），并导入还原为新 Bot。',
-    version: '0.5.0',
+    version: '0.6.0',
     category: 'data',
     toolPrefixes: ['bot_pack_'],
     supportsPerBot: false,

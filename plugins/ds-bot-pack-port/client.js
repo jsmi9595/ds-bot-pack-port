@@ -49,6 +49,20 @@ window.__ModuleLoader__.load({
       throw new Error('当前环境没有可用的文件夹选择器，请手动输入路径')
     }
 
+    // 桌面壳 preload 暴露宿主路径桥（__DSH_HOST_PATHS__.pathFor，壳内附件转 @path 芯片同款桥）：
+    // 把 <input type="file"> 选中的 File 解析成绝对路径；纯浏览器退 File.path，再没有就解析不出。
+    function hostPathFor(file) {
+      const bridge = globalThis.__DSH_HOST_PATHS__
+      if (bridge && typeof bridge.pathFor === 'function') {
+        try {
+          const p = bridge.pathFor(file)
+          if (p) return p
+        } catch {}
+      }
+      if (typeof file?.path === 'string' && file.path) return file.path
+      return ''
+    }
+
     function BotPackPanel() {
       const [bots, setBots] = React.useState([])
       const [sections, setSections] = React.useState([])
@@ -68,6 +82,7 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(false)
       const [message, setMessage] = React.useState(null)
       const [error, setError] = React.useState(null)
+      const packFileRef = React.useRef(null)
 
       const refresh = React.useCallback(async () => {
         const [botData, packData] = await Promise.all([
@@ -178,11 +193,23 @@ window.__ModuleLoader__.load({
           h('p', { className: 'dsp-hint' }, '校验 sha256 后创建新 Bot；审批权限与私有标记不会被导入；工作文件夹需勾选恢复，内容落到「所选文件夹\\原目录名」（留空=文档/ds-bot-imports\\原目录名）。'),
           h('div', { className: 'dsp-row' },
             h('input', {
-              className: 'dsp-input', value: importFile, placeholder: 'C:\\...\\<name>.dsbot.json',
+              className: 'dsp-input', value: importFile, placeholder: 'C:\\...\\<name>.dsbot.json（手填或点「选择文件…」）',
               onChange: (e) => setImportFile(e.target.value), 'aria-label': '导出包路径',
             }),
+            h('button', { type: 'button', className: 'dsp-btn', disabled: busy, onClick: () => packFileRef.current?.click() }, '选择文件…'),
             h('button', { type: 'button', className: 'dsp-btn dsp-primary', disabled: busy || !importFile.trim(), onClick: onImport }, busy ? '处理中…' : '导入')
           ),
+          h('input', {
+            ref: packFileRef, type: 'file', style: { display: 'none' },
+            accept: '.dsbot.json,.json', 'aria-label': '选择导出包文件',
+            onChange: (e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (!f) return
+              const p = hostPathFor(f)
+              if (p) { setImportFile(p); setError(null) } else setError('当前环境拿不到文件路径（无宿主路径桥），请手动输入')
+            },
+          }),
           h('div', { className: 'dsp-row' },
             h('input', {
               className: 'dsp-input', value: importName, placeholder: '新 Bot 名称（留空沿用包名，重名自动加后缀）',

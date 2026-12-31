@@ -2,6 +2,10 @@
 
 版本约定：**每次更新都改版本号，并在这里写清楚改了哪些东西**。功能批量升次版本号（0.5.0 → 0.6.0），修补缺陷升修订号（0.5.0 → 0.5.1）。版本号三处同步改：`package.json`、`src/index.js` 的 `version`、仓库根 `registry.json` 条目的 `version`——catalog 安装与「检查更新」读的是 package.json / registry.json 的版本，插件页显示的是 `src/index.js` 的。
 
+## 0.6.0 — 2026-12-31
+
+- 导入新增「选择文件…」：隐藏 `<input type="file">`（accept `.dsbot.json,.json`）+ 桌面壳 `__DSH_HOST_PATHS__.pathFor`（`webUtils.getPathForFile`，壳内附件转 `@path` 芯片同款桥）把选中文件解析成绝对路径填入包路径；纯浏览器环境退 `File.path`，再拿不到则提示手动输入
+
 ## 0.5.0 — 2026-12-31
 
 - 导出可选目标文件夹：`out_dir` 参数 + 界面「选择文件夹…」原生选择器（`window.__DSH_DIRECTORY_PICKER__`，网页环境退回 uiWorkspace）

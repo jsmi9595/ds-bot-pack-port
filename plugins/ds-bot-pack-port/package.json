@@ -1,6 +1,6 @@
 {
   "name": "ds-bot-pack-port",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Bot 迁移箱 — 在设置中把单个 Bot 或整个分组打包为可迁移的 .dsbot.json（资料、记忆、聊天记录、工作文件夹），并导入还原为新 Bot。",
   "private": true,
   "type": "module",
