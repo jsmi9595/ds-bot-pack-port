@@ -4,8 +4,8 @@ DS Bot 单个 Bot 导出 / 导入插件。把团队中的一个 Bot 打包成 `.
 
 ## 设置里的入口
 
-- **Settings → Bot 迁移箱**：左侧设置导航新增页面，可选择 Bot、勾选记忆/聊天记录、导出、填写包路径导入、点选已导出的包、查看结果。
-- **设置右上角「Bot 迁移箱」按钮**：在每个设置页面（包括 `Team → Bots` 中某个 Bot 的设置页）都可见，点开即用；会自动预选当前正在查看的 Bot（读取 `.bt-bs-name`）。
+- **Settings → Bot 迁移箱**：左侧设置导航新增页面，可选择 Bot 或分组、勾选记忆/聊天记录/工作文件夹、选择导出文件夹、填写包路径导入、点选已导出的包、查看结果。
+- **设置侧边栏图标**：设置导航里的迁移箱图标，与设置页分区同一面板；会自动预选当前正在查看的 Bot（读取 `.bt-bs-name`）。
 
 两个入口（设置页分区、侧边栏图标）由客户端每 2 秒探测 `/api/bot-pack/list` 门控：native 层开启（路由 200）才注册，关闭（404）即注销——插件页那行开关因此同时管住工具与界面入口，无需刷新页面。
 
@@ -50,7 +50,8 @@ DS Bot 单个 Bot 导出 / 导入插件。把团队中的一个 Bot 打包成 `.
 
 ```text
 plugin.js              # DSH 懒加载入口，inject = ['dsBotPlugins', 'webServer']
-client.js              # 设置页 + 设置顶栏按钮（零构建 ESM 客户端模块）
+client.js              # 设置页分区（零构建 ESM 客户端模块，槽位门控）
+CHANGELOG.md           # 更新日志（每次更新改版本号并记录改动）
 src/index.js           # 注册原生 DS Bot 插件与 HTTP 路由
 src/operations.js      # 导出/导入共享逻辑（工具与 HTTP 共用）
 src/routes.js          # /api/bot-pack/* Owner-only 接口
